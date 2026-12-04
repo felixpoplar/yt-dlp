@@ -595,6 +595,17 @@ def validate_options(opts):
         # Do not unnecessarily download audio
         opts.format = 'bestaudio/best'
 
+    # Default to 720p MP4 unless the user chose otherwise
+    if not opts.extractaudio and not opts.allow_unplayable_formats:
+        if opts.format is None and not opts.format_sort:
+            # Prefer the best format up to 720p (falls back to the nearest higher one if none exists),
+            # H.264 video + AAC audio so it fits in MP4 without re-encoding
+            opts.format_sort = ['res:720', 'vcodec:h264', 'lang', 'quality', 'fps', 'hdr:12', 'acodec:aac']
+        if opts.merge_output_format is None:
+            opts.merge_output_format = 'mp4'
+        if opts.remuxvideo is None and not opts.recodevideo:
+            opts.remuxvideo = 'mp4'
+
     if opts.getcomments and opts.writeinfojson is None and not opts.embed_infojson:
         # If JSON is not printed anywhere, but comments are requested, save it to file
         if not opts.dumpjson or opts.print_json or opts.dump_single_json:
